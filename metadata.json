@@ -1,0 +1,6 @@
+{
+  "name": "Fareed Pharmacy POS",
+  "description": "Offline-first desktop pharmacy point of sale for daily sales, returns, held receipts, and inventory lookup in PKR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

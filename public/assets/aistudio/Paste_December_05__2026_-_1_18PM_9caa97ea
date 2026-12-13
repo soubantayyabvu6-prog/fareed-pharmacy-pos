@@ -1,0 +1,475 @@
+Fareed Pharmacy POS: Product Requirements Document (PRD)
+Version 1.0 | Location: Hafizabad, Punjab, Pakistan | Currency: PKR | Build tool: Google AI Flow | Theme: Premium Gray and Black, Apple-style
+0. Master Prompt (paste this into Google AI Flow first)
+Build a desktop-first, single-page web application called Fareed Pharmacy POS. Its main screen is a Sale And Return screen that copies the layout, field order, buttons and totals panel of the reference pharmacy POS screenshots, but restyled in a premium dark Apple-like theme (black and layered grays, silver text, rounded corners, soft depth, clean typography). Besides the main screen, build only: a Product Categories screen with an Add Category button for custom categories, an Add Product button and form for creating medicine products, a Search Receipt panel with daily totals, and a small Configuration screen. Do not add any other modules. Store all data locally in the browser (IndexedDB) so the shop can work offline. Follow every section of this PRD in order.
+1. Product Overview
+Fareed Pharmacy POS is a fast, keyboard-friendly point-of-sale for a single pharmacy counter. It recreates the workflow of the reference 'Sale And Return' window shown in the three uploaded photos (a Windows desktop pharmacy POS with a light blue theme) and upgrades it with a premium look: deep black and layered gray surfaces, silver typography, soft rounded corners and subtle depth, in the style of Apple products.
+The product has one job: let the cashier record the day's sales and returns quickly and accurately. Around that job it provides only what is needed to feed it: product categories, a button to create products, and a button to create custom categories.
+Someone who already uses the reference software should recognise every field, button and total instantly, while the look and feel is far more refined.
+2. Goals and Non-Goals
+Goals
+• Record daily sales and returns from one main screen that mirrors the reference layout.
+• Provide a dedicated Add Product button to create medicine products.
+• Organise products by category, with a dedicated Add Category button inside the Categories screen for custom categories.
+• Deliver a premium gray and black Apple-style interface.
+• Make a typical 3-item cash sale possible in under 20 seconds, mostly by keyboard.
+• Never lose a receipt: drafts and held receipts survive a page refresh.
+Non-Goals for version 1
+• No purchasing, supplier ledger, stock-taking, expiry or batch tracking, accounting, payroll, loyalty points or multi-branch sync.
+• No online store, mobile app, payment gateway or hardware drivers (browser printing and keyboard-style barcode scanners only).
+• No advanced reports. Only the Search Receipt list and daily totals.
+3. Users and Roles
+Role
+What they can do
+Cashier / Salesperson
+Create sales and returns, hold and recall receipts, search and reprint receipts, quick-add customers
+Administrator
+Everything a cashier can do, plus create and edit products and categories, edit or void saved receipts, change receipt date, open Configuration
+A simple login screen (username and password) opens the app. The status bar always shows the current user role, as in the reference.
+4. Scope Summary
+Module
+Included in v1
+Sale And Return screen (main)
+Yes
+Product Finder (lookup dialog)
+Yes
+Add Product button and form
+Yes
+Product Categories screen
+Yes
+Add Category button (custom categories)
+Yes
+Quick-add Customer and Salesperson
+Yes, minimal
+Search Receipt panel with daily totals
+Yes
+Configuration
+Yes, minimal
+Everything else in the reference menu (Customer Club, Purchase, Reports, Utilities, Security tools)
+No. Do not build.
+5. Design System: Premium Gray and Black
+The whole app is dark only. No blue, no bright colors. Color appears only for meaning (success, warning, danger).
+Token
+Hex
+Use
+bg-app
+#0A0A0B
+Page background
+bg-topbar
+#141416 at 80% with blur
+Menu bar and shortcut row (frosted glass effect)
+bg-panel
+#1C1C1E
+Cards, panels, grid body
+bg-raised
+#2C2C2E
+Inputs, grid header, buttons
+bg-hover
+#333336
+Row and button hover
+border
+#3A3A3C
+Dividers, input borders (1 px)
+text-primary
+#F5F5F7
+Main text
+text-secondary
+#A1A1A6
+Labels, helper text
+text-disabled
+#636366
+Disabled items
+accent-silver
+#D1D1D6
+Focus ring, selected state, highlights
+primary-button
+fill #F5F5F7, text #0A0A0B
+Main actions such as Save
+success
+#30D158
+Saved, in stock
+warning
+#FFD60A
+Held receipt, low stock
+danger
+#FF453A
+Return mode, delete, errors
+Typography: SF Pro Display or Inter, with a system-ui fallback. Shop banner 40 px semibold with a silver gradient (#F5F5F7 to #8E8E93). Section titles 18 px. Body and grid text 14 px. Field labels 12 px in secondary gray. Net Total 56 px semibold. Use tabular (fixed-width) numerals for all money so columns align.
+Components: Buttons 40 px high with 10 px radius. Inputs 38 px high with 8 px radius and a 1 px border; on focus show a 2 px silver glow. Panels have 14 px radius and a very soft shadow. Grid rows are 40 px high with alternating #1C1C1E and #202022, and a sticky header. Icons are monochrome line icons (Lucide or SF Symbols style); the colorful icons of the reference become single-color silver icons. Animations are subtle: 150 to 250 ms ease-out for hover, dialogs and toasts.
+6. Layout and Navigation
+The screen is designed for 1280 x 1024 (the 4:3 monitor in the photos) and scales cleanly from 1366 x 768 up to 1920 x 1080.
++--------------------------------------------------------------+
+| Menu: Shop Activities | Products | Configuration | Log Off   |
+| Shortcut icons row                       Shop selector       |
++--------------------------------------------------------------+
+| Tab: Sale And Return  [Alt. Invoice]   Grid Settings | View  |
+| Banner: Fareed Pharmacy                  | Product picture   |
+| Salesperson | Customer/Member | Credit Limit | Receivable    |
+| Qty | Product (SKU) | Hold | Picture | Return | Reason      |
+| Receipt # | Date/Time                                        |
++----------------------------------------+---------------------+
+| ITEM GRID                              | Totals panel        |
+|                                        | NET TOTAL (large)   |
++----------------------------------------+---------------------+
+| Holding | Payment Mode | Comments | Print | Receipt Cash     |
+| Bottom action toolbar                        Receipt Type    |
+| Status bar                                                   |
++--------------------------------------------------------------+
+Top menu (reduced from the reference): Shop Activities (Sale And Return, Search Receipt), Products (Add Product, Product Categories), Configuration, Log Off. The reference items Customer Club, Purchase, Reports, Utilities, Security and Window are not built in v1.
+Shortcut icon row: Sale And Return, Search Receipt, Add Product, Categories, Configuration. Each icon shows a tooltip.
+Status bar (bottom): Shop name, current user and role, workstation name, connection status (Offline-ready or Online), and current date and time.
+7. Main Screen: Sale And Return
+This is the home screen after login. It must match the reference zone by zone.
+7.1 Header zone
+• Tab title: Sale And Return.
+• Alt. Invoice button (centered at top): opens a small dialog to enter an alternate or manual invoice number and date for the current receipt. Stored with the receipt.
+• Shop selector (top right): dropdown showing [POS] Fareed Pharmacy. One shop in v1, but keep the dropdown.
+• Grid Settings link: opens a dialog to show, hide and reorder grid columns.
+• Change View button: toggles Comfortable and Compact row density.
+• Shop banner: large shop name Fareed Pharmacy in a silver gradient inside a bordered panel. The name comes from Configuration.
+• Product picture panel (top right): shows the picture of the selected grid row when the Picture checkbox is ticked; otherwise shows a neutral placeholder.
+7.2 Transaction header fields
+Field
+Behavior
+Salesperson
+Short code input, lookup icon, and a read-only name box. Defaults to the logged-in user.
+Customer / Member
+Short code input, a plus icon to quick-add a customer, a lookup icon, and a read-only name box. Optional for cash sales.
+Credit Limit
+Read-only. Shows the selected customer's credit limit, else 0.00.
+Receivable
+Read-only. Shows the selected customer's current unpaid balance, else 0.00.
+Qty
+Numeric input beside the product field. Default 1.
+Product (SKU)
+Main scanning and search input. Auto-focused on load and after every action. Has a lookup icon to open the Product Finder.
+Hold checkbox
+When ticked, the Qty value stays as typed after a line is added instead of resetting to 1. Ticked by default.
+Picture checkbox
+Shows or hides the product picture panel.
+Return button
+Toggles Return mode (see section 9).
+Reason button
+Opens the Return Reason dialog.
+Receipt #
+Read-only, auto-generated. Format FP-YYYYMMDD-0001, counting up each day.
+Date/Time
+Date picker (format 04/Dec/2026) and a live 12-hour clock (01:05:56 PM). Only the Administrator can change it.
+7.3 Item grid
+Columns, in this exact order:
+Column
+Description
+Sr #
+Auto row number
+Product Code
+Code of the product
+Product Name
+Name with the unit in smaller text
+Unit
+Strip, Box, Bottle, and so on
+Rate
+Sale price in PKR, editable by Administrator only
+Qty
+Editable inline. Negative for return lines.
+U.Dist
+Discount per unit in PKR, editable inline
+Discount
+Extra line discount in percent, editable inline
+Total
+Calculated line total
+Delete
+Trash icon that removes the line
+Line total formula: (Rate minus U.Dist) x Qty x (1 minus Discount% / 100). Return lines have a negative Qty and therefore a negative Total.
+Footer row under the grid shows the record count (Record 0 of 0), the sum of Qty, the sum of Discount and the sum of Total. An empty grid shows a friendly empty state: Scan or type a product to begin.
+7.4 Totals panel (right side)
+Field
+Rule
+Gross Total
+Sum of all line totals (sales minus returns)
+Customer Discount
+Auto-calculated from the selected customer's default discount percent, else 0.00
+Receipt Disc
+A checkbox. When ticked, a field appears to enter a flat discount amount for the whole receipt.
+Net Gross Total
+Gross Total minus Customer Discount minus Receipt Disc
+Adjustment
+Manual plus or minus amount, usually for rounding (editable, default 0.00)
+Sales Tax
+Net Gross Total x tax percent from Configuration (default 0%). A small refresh icon recalculates.
+Net Total
+Net Gross Total plus Adjustment plus Sales Tax. Shown very large (56 px) in a framed panel. If negative, the label changes to Refund Due.
+7.5 Payment and receipt controls (bottom left to right)
+• Receipt Holding [0 / 18] with first, previous, next and last arrows to browse held receipts, plus Hold and Cancel buttons. The limit of 18 is configurable.
+• Payment Mode radio buttons: Cash (default), Credit, Cash/Credit Card, Credit Card. A dropdown beside the card options selects the card type or terminal.
+• Comments multi-line box, printed on the receipt.
+• Print Receipt checkbox and No. of Copies (default 1).
+• Search Receipt button: opens the Search Receipt panel (section 15).
+• Receipt Cash (amount received from the customer) and Change (amount to return), both large and right-aligned.
+7.6 Bottom action toolbar
+From left to right: First, Previous, Next, Last (browse today's saved receipts in view mode), Refresh, New (+), Save, Edit (unlock a loaded saved receipt, Administrator only), Delete (void a saved receipt with a reason, Administrator only), Minus (remove the selected grid line), Cancel / Void (discard the current receipt), then at the right: Stickers checkbox (visible but disabled in v1, tooltip: Coming soon), Receipt Type dropdown (Primary Receipt, Gift Receipt without prices), and a Close button.
+Buttons that are not applicable are disabled and dimmed (as in the reference), never hidden.
+8. Sale Workflow
+1.  Product (SKU) field is focused. The cashier types a code, barcode or part of a name.
+2.  A suggestion dropdown (max 8) appears instantly, showing Code, Name, Category, Unit, Rate and a stock hint.
+3.  Enter adds the highlighted product with the typed Qty. If one exact code or barcode matches, it is added directly.
+4.  Adding a product already in the grid increases its Qty instead of creating a duplicate line.
+5.  The lookup icon or F3 opens the Product Finder: search box, category chips, and a results table (Code, Name, Category, Unit, Rate, Stock). Double-click or Enter adds the product.
+6.  Totals update live on every change.
+7.  The cashier chooses a payment mode and enters Receipt Cash; Change updates live.
+8.  Save (F9) validates, assigns the Receipt #, stores the receipt, prints if Print Receipt is ticked, shows a toast reading Receipt saved, clears the screen and returns focus to Product (SKU).
+9. Return Workflow
+• Pressing Return (F6) toggles Return mode. The button glows danger red, the grid header shows a red RETURN MODE tag, and every product added from then on is a return line with negative Qty and a faint red row tint.
+• Pressing Return again leaves Return mode. Sale and return lines can live in the same receipt (an exchange).
+• Reason (F7) opens a dialog with reasons: Wrong item, Damaged or expired, Doctor changed prescription, Customer changed mind, Other (free text). A reason is mandatory for each return line before Save is allowed.
+• Optional field in Return mode: Original Receipt #. Search Receipt can be used to find it, and choosing a receipt fills it in.
+• If Net Total is negative, the label becomes Refund Due, the Receipt Cash field becomes Refund Paid, and Payment Mode defaults to Cash.
+• Returns are saved in the same list as sales and are counted separately in the daily totals.
+10. Hold and Cancel
+• Hold (F8) parks the current receipt (grid, customer, comments) and clears the screen. The counter shows Receipt Holding [n / 18].
+• The arrow buttons recall held receipts. A held receipt appears in a yellow-outlined badge.
+• When the limit is reached, Hold is disabled and a message explains why.
+• Cancel asks for confirmation (Discard this receipt?) and clears the current receipt. Cancelled drafts are not saved.
+• Held receipts and the current draft are auto-saved locally so a refresh or power cut does not lose them.
+11. Payment Rules
+Mode
+Rule
+Cash
+Receipt Cash must be at least Net Total. Change equals Receipt Cash minus Net Total.
+Credit
+Requires a selected customer. Blocked if the customer's Receivable plus Net Total exceeds the Credit Limit (the Administrator can override with a confirmation). Unpaid part is added to the customer's Receivable.
+Cash/Credit Card
+Split payment. Enter the cash part; the remainder is recorded as card.
+Credit Card
+Full amount recorded as card. No change due.
+If Receipt Cash is less than Net Total in Cash mode, show a Short by amount message in warning color and disable Save.
+12. Product Categories Screen
+Opened from Products, then Product Categories, or from the shortcut row.
+Layout: Left column lists all categories with a search box and a product-count badge on each. The right side shows the products in the selected category as a table (Code, Name, Unit, Rate, Active). The page header has the buttons Add Category and Add Product.
+Default categories (seeded): Tablets, Capsules, Syrups and Suspensions, Injections, Drops (Eye, Ear, Nasal), Creams and Ointments, Inhalers and Nebulizers, Surgical and Dressings, Baby Care, Vitamins and Supplements, Medical Devices, General and Others.
+12.1 Add Category button (custom categories)
+• Opens a side sheet with: Category Name (required), Icon (choose from a grid of about 24 monochrome icons), Display Order (number), Active toggle.
+• Category names must be unique, ignoring upper and lower case. Show an inline error if a name exists.
+• Custom categories behave exactly like default ones: they appear in the Categories list, the Add Product category dropdown and the Product Finder chips.
+• Categories can be renamed and deactivated. A category that has products cannot be deleted; offer to move its products to another category first. Default categories can be renamed or deactivated but not deleted.
+13. Add Product Button and Form
+The Add Product button exists in the Products menu, in the shortcut icon row and on the Categories screen. It opens a centered dialog (or right-side sheet).
+Field
+Required
+Notes
+Product Name
+Yes
+For example, Paracetamol 500 mg Tablets
+Category
+Yes
+Dropdown with a New category link that opens the Add Category sheet inline
+Unit
+Yes
+Strip, Box, Bottle, Tablet, Capsule, Sachet, Vial, Tube, Pack, Piece
+Sale Rate (PKR)
+Yes
+Greater than zero, two decimals
+Product Code
+Auto
+Auto-generated (for example P-00001), editable, must be unique
+Barcode / SKU
+No
+Scannable text
+Pack Size
+No
+For example, 10 tablets per strip
+Opening Stock
+No
+Number
+Picture
+No
+Image upload, used in the picture panel
+Active
+Yes
+Toggle, default on
+More details (collapsed, optional): Generic or salt name, Used for (purpose of the medicine), Shelf or rack location in the pharmacy, Supplier name.
+Buttons: Save, Save and Add Another, Cancel. After Save, show a toast and make the product immediately searchable on the Sale And Return screen. Editing and deactivating a product is available from the Categories screen. Deactivated products are hidden from sale search but remain on old receipts.
+14. Quick-Add Customer and Salesperson
+• The plus icon beside Customer/Member opens a small dialog: Name (required), Phone, Credit Limit (default 0), Default Discount % (default 0). The new customer is selected automatically.
+• The Salesperson lookup lists users and staff names, with a quick-add for a new name. No other customer or staff management screens are built.
+15. Search Receipt Panel and Daily Totals
+Opened by the Search Receipt button, the shortcut icon or Ctrl+F. It slides in as a large panel.
+• Filters: Date (default today), Receipt #, Customer, Type (All, Sale, Return, Mixed), Payment Mode.
+• Results table: Receipt #, Time, Customer, Type, Items, Net Total, Payment Mode, Salesperson.
+• Actions on a row: Open (view mode), Reprint, and Use as Original Receipt (for returns). The Administrator also sees Edit and Void.
+• Daily totals strip at the bottom for the selected date: Total Sales, Total Returns, Net Sales, Number of Receipts, Cash, Credit, Card.
+• Voided receipts are shown struck-through and are excluded from totals.
+16. Configuration
+A single settings page with: Shop Name (appears in the banner and on receipts), Address, Phone, Receipt Header and Footer text, Default Tax % (0), Maximum Held Receipts (18), Default Print Copies (1), Date Format (DD/Mon/YYYY), Currency (PKR), Rounding rule (none, nearest 1, nearest 5), a Backup button (export all data as a JSON file) and a Restore button (import it). Also a small Users section where the Administrator can add a cashier.
+17. Data Model
+Entity
+Fields
+Category
+id, name, icon, displayOrder, isActive, isDefault
+Product
+id, code, barcode, name, categoryId, unit, packSize, saleRate, stockQty, pictureUrl, isActive, genericName, usedFor, shelfLocation, supplierName, createdAt
+Customer
+id, name, phone, creditLimit, defaultDiscountPct, receivable
+Salesperson / User
+id, name, username, role, passwordHash
+Receipt
+id, receiptNo, altInvoiceNo, dateTime, type (Sale, Return, Mixed), customerId, salespersonId, grossTotal, customerDiscount, receiptDiscount, netGrossTotal, adjustment, salesTax, netTotal, paymentMode, cashReceived, changeGiven, cardAmount, comments, status (Saved, Held, Voided), originalReceiptNo, voidReason
+ReceiptLine
+id, receiptId, srNo, productId, productCode, productName, unit, rate, qty (negative for returns), unitDiscount, discountPct, lineTotal, isReturn, returnReason
+Settings
+shopName, address, phone, headerText, footerText, taxPct, holdLimit, copies, rounding
+Receipt lines copy the product name, code and rate at the time of sale, so changing a product later never alters old receipts. Stock quantity (when entered) decreases on sale and increases on return.
+18. Business Rules and Validation
+• A receipt cannot be saved with an empty grid.
+• Qty must be a non-zero number. Sale lines are positive; return lines are stored negative.
+• Discount percent is between 0 and 100. U.Dist cannot exceed Rate.
+• Rate changes in the grid are allowed only for the Administrator and are flagged on the receipt record.
+• Receipt numbers are never reused, even if a receipt is voided.
+• Voiding or editing a saved receipt requires the Administrator and a reason, and is recorded with the user and time.
+• Category and product names are trimmed, and duplicates are rejected.
+• All money is shown with thousand separators and two decimals (for example 2,275.00).
+• Show clear, friendly error messages next to the field, never raw errors.
+19. Keyboard Shortcuts
+Key
+Action
+F2
+Focus the Product (SKU) field
+F3
+Open Product Finder
+F4
+Open Customer lookup
+F5
+Refresh
+F6
+Toggle Return mode
+F7
+Return Reason
+F8
+Hold receipt
+F9
+Save receipt
+F10
+Cycle Payment Mode
+Ctrl+N
+New receipt
+Ctrl+P
+Print the current or last receipt
+Ctrl+F
+Search Receipt
+Alt+I
+Alt. Invoice
+Del
+Remove the selected grid line
+Esc
+Close the open dialog
+The whole main screen must be fully usable without a mouse, with a logical Tab order that follows the visual order.
+20. Non-Functional Requirements
+• Performance: Product search results appear in under 100 ms with 10,000 products. Screen loads in under 2 seconds.
+• Offline: Works fully offline using IndexedDB. Data stays on the device; Backup and Restore provide safety.
+• Printing: Browser print with an 80 mm thermal-receipt stylesheet (shop name, address, receipt number, date and time, lines, totals, payment, footer) and an A4 fallback.
+• Accessibility: Text contrast of at least 4.5:1, visible focus rings, labels on all inputs, right-aligned tabular numbers.
+• Browsers: Latest Chrome and Edge on Windows (the reference PC runs Windows with Chrome and Edge installed).
+• Language: English interface. Leave room for a Urdu receipt footer text in Configuration.
+• Responsiveness: Desktop first. Tablet landscape should work. Phone layout is not required.
+21. Sample Seed Data (for testing)
+Code
+Product
+Category
+Unit
+Rate (PKR)
+P-00001
+Paracetamol 500 mg Tablets
+Tablets
+Strip
+35
+P-00002
+Cetirizine 10 mg Tablets
+Tablets
+Strip
+60
+P-00003
+Omeprazole 20 mg Capsules
+Capsules
+Strip
+120
+P-00004
+Amoxicillin 500 mg Capsules
+Capsules
+Strip
+180
+P-00005
+Cough Syrup 120 ml
+Syrups and Suspensions
+Bottle
+220
+P-00006
+Ibuprofen Suspension 60 ml
+Syrups and Suspensions
+Bottle
+150
+P-00007
+Diclofenac Injection 75 mg
+Injections
+Vial
+45
+P-00008
+Eye Drops 10 ml
+Drops
+Bottle
+260
+P-00009
+Antiseptic Cream 15 g
+Creams and Ointments
+Tube
+130
+P-00010
+Salbutamol Inhaler
+Inhalers and Nebulizers
+Piece
+480
+P-00011
+Cotton Roll 100 g
+Surgical and Dressings
+Pack
+90
+P-00012
+Multivitamin Tablets
+Vitamins and Supplements
+Box
+650
+P-00013
+Digital Thermometer
+Medical Devices
+Piece
+350
+P-00014
+Baby Diaper Pack
+Baby Care
+Pack
+1,150
+Seed one customer (Walk-in, no limit), one cashier and one Administrator, so every screen can be tested on first launch.
+22. Acceptance Criteria
+1.  The main screen shows every zone in section 7 in the same arrangement as the reference photos, in the gray and black theme, with no blue or colorful UI.
+2.  Typing a product name or code shows suggestions, and Enter adds the line. Adding the same product twice increases its quantity.
+3.  Line totals, Gross Total, Customer Discount, Receipt Disc, Net Gross Total, Adjustment, Sales Tax and Net Total follow the formulas in sections 7.3 and 7.4.
+4.  Return mode creates negative-quantity lines, requires a reason, and a net-negative receipt shows Refund Due.
+5.  Hold stores up to 18 receipts and recalls them with the arrows. Cancel asks for confirmation.
+6.  All four payment modes follow the rules in section 11. Change and Short by update live.
+7.  Saving a receipt clears the screen, increments the Receipt #, and the receipt appears in Search Receipt with correct daily totals.
+8.  The Add Product button creates a product that is searchable on the Sale And Return screen immediately.
+9.  The Add Category button creates a custom category that appears in the Categories list, the product form and the Product Finder, and duplicates are rejected.
+10.  Refreshing the browser does not lose held receipts, the current draft or saved data.
+11.  A complete 3-item sale can be done using the keyboard only.
+12.  Nothing outside the scope in section 4 appears in the app.
+23. Build Order for Google AI Flow
+Build in this order and check each step against section 22 before moving on:
+1.  Design system, dark theme tokens and the app shell (menu, shortcut row, status bar, login).
+2.  Sale And Return screen layout with static mock data.
+3.  Live calculations, product search, grid editing and the totals panel.
+4.  Return mode, Reason dialog, Hold and Cancel, payment modes, Save and printing.
+5.  Product Categories screen, Add Category sheet and Add Product form.
+6.  Search Receipt panel with daily totals.
+7.  Configuration, Backup and Restore, seed data.
+8.  Final polish: animations, empty states, keyboard shortcuts, accessibility.
+Instruction to the AI: Do not add modules, menus or features that are not listed in this PRD. If something is unclear, follow the reference photos for layout and this PRD for behavior and styling.
+24. Out of Scope (Future Versions)
+Purchase and supplier management, stock-taking and expiry or batch tracking, customer club and loyalty, advanced reports, multi-branch sync, cloud backup, barcode label printing (Stickers), mobile app, and online ordering.
