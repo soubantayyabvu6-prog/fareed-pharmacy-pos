@@ -498,7 +498,7 @@ export function SaleAndReturnScreen({
   const billDateTime = isViewOnlySaved && loadedSavedReceipt ? loadedSavedReceipt.dateTime : liveNow;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 px-3 sm:px-5 pt-3 pb-2 gap-3.5 overflow-y-auto">
+    <div className="flex-1 flex flex-col min-h-0 px-3 sm:px-5 pt-3 pb-4 lg:pb-2 gap-3.5 lg:overflow-y-auto">
       {/* OPEN TOP HEADER & SINGLE SEARCH STRIP (No outer card box) */}
       <div className="space-y-3 shrink-0">
         {/* Title + Quiet Unboxed Metadata + Subtle Actions */}
@@ -568,7 +568,7 @@ export function SaleAndReturnScreen({
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-[12px] text-[#98989F] shrink-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#98989F]">
             <button
               type="button"
               onClick={onOpenAltInvoice}
@@ -604,7 +604,7 @@ export function SaleAndReturnScreen({
         {/* Open Input Row: Qty | SINGLE SEARCH BAR | Customer | Salesperson | Return & Reason */}
         <div className="grid grid-cols-12 gap-2.5 sm:gap-3 items-start">
           {/* Qty */}
-          <div className="col-span-3 sm:col-span-2 lg:col-span-1">
+          <div className="col-span-3 sm:col-span-2 xl:col-span-1">
             <label htmlFor="pos-qty" className="block text-[11px] text-[#98989F] mb-1">
               Qty
             </label>
@@ -625,12 +625,12 @@ export function SaleAndReturnScreen({
           </div>
 
           {/* THE SINGLE FLOATING SEARCH BAR */}
-          <div className="col-span-9 sm:col-span-10 lg:col-span-5 relative" ref={skuWrapperRef}>
+          <div className="col-span-9 sm:col-span-10 xl:col-span-5 relative" ref={skuWrapperRef}>
             <label htmlFor="pos-product-sku" className="block text-[11px] text-[#98989F] mb-1">
               Search Medicine / Barcode <span className="text-[#5E5E64]">· F2</span>
             </label>
             <div className="flex items-center gap-2">
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <Search className="w-4 h-4 text-[#98989F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="pos-product-sku"
@@ -746,7 +746,7 @@ export function SaleAndReturnScreen({
           </div>
 
           {/* Customer / Member + Unboxed Credit Metadata */}
-          <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+          <div className="col-span-12 md:col-span-6 xl:col-span-3">
             <div className="flex items-center justify-between mb-1">
               <label className="block text-[11px] text-[#98989F]">
                 Customer <span className="text-[#5E5E64]">· F4</span>
@@ -800,61 +800,65 @@ export function SaleAndReturnScreen({
           </div>
 
           {/* Salesperson + Quick Return Controls */}
-          <div className="col-span-12 sm:col-span-6 lg:col-span-3">
+          <div className="col-span-12 md:col-span-6 xl:col-span-3">
             <label className="block text-[11px] text-[#98989F] mb-1">Salesperson &amp; Mode</label>
-            <div className="flex items-center gap-1.5">
-              <select
-                disabled={isViewOnlySaved}
-                value={selectedSalesperson?.id || ''}
-                onChange={(e) =>
-                  onUpdateDraft((prev) => ({ ...prev, salespersonId: e.target.value }))
-                }
-                className="pos-input flex-1 min-w-0 h-10 text-[13px]"
-                aria-label="Salesperson"
-              >
-                {users
-                  .filter((u) => u.isActive)
-                  .map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name}
-                    </option>
-                  ))}
-              </select>
-              <button
-                type="button"
-                disabled={isViewOnlySaved}
-                onClick={onOpenSalespersonLookup}
-                title="Manage / quick-add salesperson"
-                className="h-10 w-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] flex items-center justify-center shrink-0 disabled:opacity-40 cursor-pointer transition-colors"
-              >
-                <UserPlus className="w-3.5 h-3.5 text-[#D1D1D6]" />
-              </button>
-              <button
-                type="button"
-                disabled={isViewOnlySaved}
-                onClick={() =>
-                  onUpdateDraft((prev) => ({ ...prev, returnMode: !prev.returnMode }))
-                }
-                title="Toggle Return Mode (F6)"
-                className={`h-10 px-2.5 rounded-xl text-[12px] font-medium border transition-colors cursor-pointer disabled:opacity-40 shrink-0 ${
-                  draft.returnMode
-                    ? 'bg-[#FF453A]/20 border-[#FF453A]/70 text-[#FF453A]'
-                    : 'bg-white/[0.05] border-white/[0.08] text-[#D1D1D6] hover:bg-white/[0.09]'
-                }`}
-              >
-                Return
-              </button>
-              <button
-                type="button"
-                disabled={isViewOnlySaved}
-                onClick={() =>
-                  onOpenReturnReason(selectedLine?.isReturn ? selectedLine.id : undefined)
-                }
-                title="Return Reason (F7)"
-                className="h-10 px-2.5 rounded-xl text-[12px] bg-white/[0.05] border border-white/[0.08] text-[#D1D1D6] hover:bg-white/[0.09] disabled:opacity-40 cursor-pointer transition-colors shrink-0"
-              >
-                Reason
-              </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-1 min-w-[165px]">
+                <select
+                  disabled={isViewOnlySaved}
+                  value={selectedSalesperson?.id || ''}
+                  onChange={(e) =>
+                    onUpdateDraft((prev) => ({ ...prev, salespersonId: e.target.value }))
+                  }
+                  className="pos-input flex-1 min-w-0 h-10 text-[13px]"
+                  aria-label="Salesperson"
+                >
+                  {users
+                    .filter((u) => u.isActive)
+                    .map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name}
+                      </option>
+                    ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={isViewOnlySaved}
+                  onClick={onOpenSalespersonLookup}
+                  title="Manage / quick-add salesperson"
+                  className="h-10 w-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] flex items-center justify-center shrink-0 disabled:opacity-40 cursor-pointer transition-colors"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-[#D1D1D6]" />
+                </button>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={isViewOnlySaved}
+                  onClick={() =>
+                    onUpdateDraft((prev) => ({ ...prev, returnMode: !prev.returnMode }))
+                  }
+                  title="Toggle Return Mode (F6)"
+                  className={`h-10 px-2.5 rounded-xl text-[12px] font-medium border transition-colors cursor-pointer disabled:opacity-40 shrink-0 ${
+                    draft.returnMode
+                      ? 'bg-[#FF453A]/20 border-[#FF453A]/70 text-[#FF453A]'
+                      : 'bg-white/[0.05] border-white/[0.08] text-[#D1D1D6] hover:bg-white/[0.09]'
+                  }`}
+                >
+                  Return
+                </button>
+                <button
+                  type="button"
+                  disabled={isViewOnlySaved}
+                  onClick={() =>
+                    onOpenReturnReason(selectedLine?.isReturn ? selectedLine.id : undefined)
+                  }
+                  title="Return Reason (F7)"
+                  className="h-10 px-2.5 rounded-xl text-[12px] bg-white/[0.05] border border-white/[0.08] text-[#D1D1D6] hover:bg-white/[0.09] disabled:opacity-40 cursor-pointer transition-colors shrink-0"
+                >
+                  Reason
+                </button>
+              </div>
             </div>
             <div className="mt-1 px-0.5 flex items-center justify-between gap-3 text-[11px] text-[#98989F]">
               <div className="flex items-center gap-3">
@@ -912,7 +916,7 @@ export function SaleAndReturnScreen({
                     onUpdateDraft((prev) => ({ ...prev, originalReceiptNo: e.target.value }))
                   }
                   placeholder="FP-YYYYMMDD-0001"
-                  className="pos-input w-44 font-mono text-[12px] h-8"
+                  className="pos-input w-full sm:w-44 font-mono text-[12px] h-8"
                 />
                 <button
                   type="button"
@@ -995,13 +999,13 @@ export function SaleAndReturnScreen({
       </div>
 
       {/* MAIN WORKSPACE SPLIT: LEFT (GRID + UNBOXED PAYMENT) | RIGHT (FLOATING BILL PREVIEW) */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[460px]">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-0 lg:min-h-[460px]">
         {/* LEFT COLUMN (8 cols) */}
         <div className="lg:col-span-8 flex flex-col gap-4 min-h-0">
           {/* ITEM GRID — Single clean surface */}
-          <div className="flex-1 surface-soft rounded-2xl flex flex-col min-h-[240px] overflow-hidden">
+          <div className="flex-1 surface-soft rounded-2xl flex flex-col min-h-[220px] max-h-[55vh] lg:max-h-none overflow-hidden">
             {draft.returnMode && (
-              <div className="px-4 py-1.5 bg-[#FF453A]/12 border-b border-[#FF453A]/30 flex items-center justify-between shrink-0">
+              <div className="px-4 py-1.5 bg-[#FF453A]/12 border-b border-[#FF453A]/30 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <span className="text-[12px] font-medium text-[#FF453A] flex items-center gap-1.5">
                   <RotateCcw className="w-3.5 h-3.5" />
                   Return Mode — next scanned items are added with negative quantity
@@ -1287,15 +1291,15 @@ export function SaleAndReturnScreen({
           </div>
 
           {/* UNBOXED PAYMENT & HOLDING STRIP (Whitespace + Hairline Dividers, Zero Nested Boxes) */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2 border-t border-white/[0.07] md:divide-x md:divide-white/[0.07] shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-4 pt-3 border-t border-white/[0.07] xl:divide-x xl:divide-white/[0.07] shrink-0">
             {/* Payment Mode & Holding */}
-            <div className="md:col-span-5 md:pr-4 flex flex-col justify-between gap-3">
+            <div className="sm:col-span-2 xl:col-span-5 xl:pr-4 min-w-0 flex flex-col justify-between gap-3">
               <div>
                 <div className="flex items-center justify-between text-[11px] text-[#98989F] mb-1.5">
                   <span>Payment Mode</span>
                   <span className="font-mono text-[#5E5E64]">F10</span>
                 </div>
-                <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/[0.06]">
                   {PAYMENT_MODES.map((m) => {
                     const active = draft.paymentMode === m.value;
                     return (
@@ -1344,7 +1348,7 @@ export function SaleAndReturnScreen({
               </div>
 
               {/* Compact Holding Row */}
-              <div className="flex items-center justify-between gap-2 text-[12px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[#98989F]">Hold</span>
                   <span
@@ -1355,7 +1359,7 @@ export function SaleAndReturnScreen({
                     [{heldReceipts.length}/{settings.holdLimit}]
                   </span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   <button
                     type="button"
                     disabled={heldReceipts.length === 0}
@@ -1421,7 +1425,7 @@ export function SaleAndReturnScreen({
             </div>
 
             {/* Notes & Print Options */}
-            <div className="md:col-span-3 md:px-4 flex flex-col justify-between gap-2.5">
+            <div className="xl:col-span-3 xl:px-4 min-w-0 flex flex-col justify-between gap-2.5">
               <textarea
                 rows={2}
                 disabled={isViewOnlySaved}
@@ -1432,7 +1436,7 @@ export function SaleAndReturnScreen({
                 placeholder="Receipt notes..."
                 className="w-full flex-1 rounded-xl bg-white/[0.04] border border-white/[0.07] text-[#F5F5F7] placeholder:text-[#5E5E64] px-3 py-2 text-[12.5px] resize-none focus:outline-none focus:border-white/25 transition-colors"
               />
-              <div className="flex items-center justify-between gap-2 text-[12px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[#98989F]">Copies</span>
                   <input
@@ -1454,7 +1458,7 @@ export function SaleAndReturnScreen({
                   type="button"
                   onClick={() => onOpenSearchReceipt(false)}
                   title="Saved Receipts & Daily Totals (Ctrl+F)"
-                  className="h-7 px-2.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] text-[12px] text-[#D1D1D6] flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-7 px-2.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] text-[12px] text-[#D1D1D6] flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Receipts</span>
@@ -1463,7 +1467,7 @@ export function SaleAndReturnScreen({
             </div>
 
             {/* Receipt Cash & Change */}
-            <div className="md:col-span-4 md:pl-4 flex flex-col justify-between gap-2">
+            <div className="xl:col-span-4 xl:pl-4 min-w-0 flex flex-col justify-between gap-2">
               <div>
                 <div className="flex items-center justify-between gap-2 text-[11.5px] mb-1.5">
                   <label htmlFor="pos-receipt-cash" className="text-[#98989F]">
@@ -1551,7 +1555,7 @@ export function SaleAndReturnScreen({
         {/* RIGHT COLUMN (4 cols): FLOATING CUSTOMER BILL PREVIEW + INLINE ADJUSTMENTS */}
         <div className="lg:col-span-4 flex flex-col gap-3 min-h-0">
           {/* FLOATING LIVE BILL PREVIEW */}
-          <div className="flex-1 surface-soft rounded-2xl flex flex-col min-h-[260px] overflow-hidden">
+          <div className="flex-1 surface-soft rounded-2xl flex flex-col min-h-[260px] max-h-[55vh] lg:max-h-none overflow-hidden">
             <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between shrink-0">
               <div>
                 <div className="text-[13px] font-medium text-[#F5F5F7]">
@@ -1940,9 +1944,9 @@ export function SaleAndReturnScreen({
       </div>
 
       {/* FLOATING BOTTOM ACTION DOCK */}
-      <div className="glass-dock sticky bottom-1 z-20 rounded-2xl px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+      <div className="glass-dock lg:sticky lg:bottom-1 z-20 rounded-2xl px-3 sm:px-4 py-2.5 lg:py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 shrink-0">
         {/* Left: Saved Receipt Browsing & Secondary Actions */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
           <div className="flex items-center gap-0.5 mr-1">
             <button
               type="button"
@@ -2065,7 +2069,7 @@ export function SaleAndReturnScreen({
         </div>
 
         {/* Right: Receipt Format, Print Only, Save (F9), Save & Print */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
           <select
             value={draft.receiptFormat}
             onChange={(e) =>
@@ -2075,7 +2079,7 @@ export function SaleAndReturnScreen({
               }))
             }
             aria-label="Receipt Type"
-            className="h-9 px-2.5 rounded-xl bg-white/[0.05] border border-white/[0.08] text-[12px] text-[#D1D1D6] focus:outline-none focus:border-white/30"
+            className="h-9 px-2.5 rounded-xl bg-white/[0.05] border border-white/[0.08] text-[12px] text-[#D1D1D6] focus:outline-none focus:border-white/30 w-full sm:w-auto"
           >
             <option value="Primary Receipt">Primary Receipt</option>
             <option value="Gift Receipt">Gift Receipt</option>
@@ -2085,7 +2089,7 @@ export function SaleAndReturnScreen({
             type="button"
             onClick={onPrintCurrentOrLast}
             title="Print Receipt Only (Ctrl+P)"
-            className="pos-btn h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[12px] text-[#F5F5F7] cursor-pointer"
+            className="pos-btn h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[12px] text-[#F5F5F7] cursor-pointer flex items-center justify-center"
           >
             Print Only
           </button>

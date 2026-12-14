@@ -37,12 +37,12 @@ export function LoginScreen({ shopName, users, onLogin }: LoginScreenProps) {
   };
 
   return (
-    <div className="min-h-screen app-ambient-canvas flex items-center justify-center p-6">
+    <div className="min-h-dvh app-ambient-canvas flex items-center justify-center p-4 sm:p-6">
       <motion.div
         initial={{ opacity: 0, y: 14, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-[400px] glass-modal rounded-3xl p-8"
+        className="w-full max-w-[400px] glass-modal rounded-3xl p-6 sm:p-8"
       >
         <div className="mb-8">
           <p className="text-[12px] text-[#98989F] tracking-wide mb-1.5">

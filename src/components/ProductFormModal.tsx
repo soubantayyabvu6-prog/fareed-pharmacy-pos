@@ -227,7 +227,7 @@ export function ProductFormModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -411,7 +411,7 @@ export function ProductFormModal({
                       <div className="space-y-1.5">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                           <div>
-                            <div className="flex items-center justify-between mb-1">
+                            <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
                               <label className="block text-[11px] text-[#98989F]">
                                 New Stock Received (+) · Min 1
                               </label>
@@ -521,7 +521,7 @@ export function ProductFormModal({
               {/* Picture Upload */}
               <div className="pt-1">
                 <label className="block text-[12px] text-[#98989F] mb-1.5">Product Picture</label>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   <div className="w-16 h-16 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center overflow-hidden shrink-0">
                     {pictureUrl ? (
                       <img
@@ -533,7 +533,7 @@ export function ProductFormModal({
                       <span className="text-[11px] text-[#5E5E64]">No image</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="pos-btn px-3.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[#F5F5F7] flex items-center gap-2 cursor-pointer">
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload Image</span>
@@ -621,7 +621,7 @@ export function ProductFormModal({
               {error && <p className="text-[13px] text-[#FF453A]">{error}</p>}
             </div>
 
-            <div className="px-5 py-3.5 border-t border-white/[0.07] flex items-center justify-end gap-2">
+            <div className="px-5 py-3.5 border-t border-white/[0.07] flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={onClose}

@@ -92,12 +92,12 @@ export function TopNav({
 
   return (
     <div className="no-print px-3 sm:px-5 pt-2.5 shrink-0 z-30">
-      <header className="glass-dock rounded-2xl px-3 sm:px-4 h-[52px] flex items-center justify-between gap-3 sm:gap-6">
+      <header className="glass-dock rounded-2xl px-3 sm:px-4 min-h-[52px] py-2 md:py-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2 md:gap-6">
         {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
           onClick={() => onNavigate('sale')}
-          className="flex items-center gap-2 text-left shrink-0 cursor-pointer group"
+          className="order-1 flex items-center gap-2 text-left shrink-0 cursor-pointer group"
         >
           <span className="font-display text-[16px] sm:text-[17px] font-semibold tracking-tight silver-banner-text whitespace-nowrap">
             {shopName}
@@ -107,7 +107,7 @@ export function TopNav({
         {/* Zone 2: Floating Segmented Navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1 min-w-0"
+          className="order-3 md:order-2 w-full md:w-auto flex items-center justify-between sm:justify-start md:justify-center gap-1 overflow-x-auto no-scrollbar pt-2 pb-0.5 md:py-1 border-t border-white/[0.06] md:border-t-0 min-w-0"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -118,7 +118,7 @@ export function TopNav({
                 disabled={item.disabled}
                 onClick={item.onClick}
                 title={item.title}
-                className={`relative flex items-center gap-1.5 px-3 h-8 rounded-xl text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`relative flex items-center gap-1.5 px-2.5 sm:px-3 h-8 rounded-xl text-[12px] sm:text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                   item.disabled
                     ? 'text-[#5E5E64] cursor-not-allowed'
                     : item.isActive
@@ -142,7 +142,7 @@ export function TopNav({
         </nav>
 
         {/* Zone 3: User & Log Off */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="order-2 md:order-3 flex items-center gap-3 shrink-0">
           <span className="text-[12px] text-[#98989F] hidden xl:inline whitespace-nowrap">
             {currentUser.name} · {currentUser.role}
           </span>
@@ -153,7 +153,7 @@ export function TopNav({
             className="flex items-center gap-1.5 px-2.5 h-8 rounded-xl text-[12.5px] font-medium text-[#98989F] hover:text-[#F5F5F7] hover:bg-white/[0.07] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Log Off</span>
+            <span>Log Off</span>
           </button>
         </div>
       </header>

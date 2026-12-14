@@ -1346,7 +1346,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="h-screen flex flex-col app-ambient-canvas text-[#F5F5F7] overflow-hidden">
+      <div className="min-h-dvh lg:h-dvh flex flex-col app-ambient-canvas text-[#F5F5F7] overflow-x-hidden lg:overflow-hidden">
         <TopNav
           shopName={settings.shopName}
           activeScreen={activeScreen}

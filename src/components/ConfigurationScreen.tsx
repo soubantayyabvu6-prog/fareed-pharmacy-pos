@@ -329,7 +329,7 @@ export function ConfigurationScreen({
         </form>
 
         {/* Bottom Open Split: Backup & Counter Users */}
-        <div className="pt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="pt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Backup and Restore */}
           <div className="space-y-4">
             <div>
@@ -383,7 +383,7 @@ export function ConfigurationScreen({
             <div className="divide-y divide-white/[0.06] max-h-64 overflow-y-auto">
               {users.map((u) => (
                 <div key={u.id} className="py-2.5 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-[13px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
                     <div className="min-w-0">
                       <span className={`font-medium ${u.isActive ? 'text-[#F5F5F7]' : 'text-[#71717A] line-through'}`}>
                         {u.name}
@@ -393,7 +393,7 @@ export function ConfigurationScreen({
                       </span>
                       <span className="text-[11px] text-[#98989F] ml-2">· {u.role}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
@@ -478,13 +478,13 @@ export function ConfigurationScreen({
                     </div>
                   )}
                   {editingPasswordUserId === u.id && (
-                    <div className="flex items-center gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
                       <input
                         type="password"
                         value={resetPasswordValue}
                         onChange={(e) => setResetPasswordValue(e.target.value)}
                         placeholder={`New password for ${u.username}`}
-                        className="pos-input h-8 text-[12px] flex-1"
+                        className="pos-input h-8 text-[12px] flex-1 min-w-[160px]"
                       />
                       <button
                         type="button"

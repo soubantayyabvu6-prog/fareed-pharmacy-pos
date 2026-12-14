@@ -84,7 +84,7 @@ export function CategoriesScreen({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 px-3 sm:px-5 py-3 gap-4 overflow-y-auto">
+    <div className="flex-1 flex flex-col min-h-0 px-3 sm:px-5 py-3 gap-4 lg:overflow-y-auto">
       {/* Unboxed Open Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-0.5 shrink-0">
         <div>
@@ -96,7 +96,7 @@ export function CategoriesScreen({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             disabled={!isAdmin}
@@ -121,9 +121,9 @@ export function CategoriesScreen({
       </div>
 
       {/* Responsive Split Content: Unboxed Categories Sidebar + Single Clean Product Surface */}
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-5 md:min-h-[420px]">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:min-h-[420px]">
         {/* Left: Categories Sidebar (Open with hairline dividers, not nested card boxes) */}
-        <div className="md:col-span-4 flex flex-col min-h-[220px] md:min-h-0 md:border-r md:border-white/[0.07] md:pr-4">
+        <div className="lg:col-span-4 flex flex-col max-h-[300px] lg:max-h-none lg:min-h-0 lg:border-r lg:border-white/[0.07] lg:pr-4">
           <div className="pb-3">
             <div className="relative">
               <Search className="w-4 h-4 text-[#98989F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -204,13 +204,13 @@ export function CategoriesScreen({
         </div>
 
         {/* Right: Single Soft Surface Table */}
-        <div className="md:col-span-8 surface-soft rounded-2xl flex flex-col min-h-[300px] md:min-h-0 overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-white/[0.07] flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
+        <div className="lg:col-span-8 surface-soft rounded-2xl flex flex-col min-h-[300px] lg:min-h-0 overflow-hidden">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
               {selectedCategory && (
-                <CategoryIcon name={selectedCategory.icon} className="w-4 h-4 text-[#D1D1D6]" />
+                <CategoryIcon name={selectedCategory.icon} className="w-4 h-4 text-[#D1D1D6] shrink-0" />
               )}
-              <h2 className="font-display text-[16px] font-semibold text-[#F5F5F7]">
+              <h2 className="font-display text-[16px] font-semibold text-[#F5F5F7] truncate">
                 {selectedCategory ? selectedCategory.name : 'Select a Category'}
               </h2>
             </div>
@@ -220,7 +220,7 @@ export function CategoriesScreen({
           </div>
 
           <div className="flex-1 overflow-auto">
-            <table className="w-full text-[13px] border-collapse">
+            <table className="w-full text-[13px] border-collapse min-w-[640px]">
               <thead className="sticky top-0 bg-[#121215]/95 backdrop-blur-md border-b border-white/[0.07] text-[#98989F] text-left">
                 <tr>
                   <th className="py-2.5 px-4 font-medium w-28 text-[11.5px]">Code</th>
@@ -254,20 +254,20 @@ export function CategoriesScreen({
                   categoryProducts.map((p) => (
                     <tr
                       key={p.id}
-                      className="h-11 hover:bg-white/[0.04] transition-colors duration-100"
+                      className="min-h-11 hover:bg-white/[0.04] transition-colors duration-100"
                     >
-                      <td className="px-4 font-mono text-[12px] text-[#98989F]">{p.code}</td>
-                      <td className="px-4 font-medium text-[#F5F5F7]">
+                      <td className="px-4 py-2 font-mono text-[12px] text-[#98989F] whitespace-nowrap">{p.code}</td>
+                      <td className="px-4 py-2 font-medium text-[#F5F5F7]">
                         <div>{p.name}</div>
                         {p.genericName && (
                           <div className="text-[11px] text-[#98989F]">{p.genericName}</div>
                         )}
                       </td>
-                      <td className="px-4 text-[#98989F]">{p.unit}</td>
-                      <td className="px-4 text-right font-mono tabular-nums text-[#F5F5F7]">
+                      <td className="px-4 py-2 text-[#98989F] whitespace-nowrap">{p.unit}</td>
+                      <td className="px-4 py-2 text-right font-mono tabular-nums text-[#F5F5F7] whitespace-nowrap">
                         {formatMoney(p.saleRate)}
                       </td>
-                      <td className="px-4 text-right font-mono tabular-nums">
+                      <td className="px-4 py-2 text-right font-mono tabular-nums whitespace-nowrap">
                         {p.stockQty === null ? (
                           <span className="text-[#5E5E64]">—</span>
                         ) : p.stockQty <= 0 ? (
@@ -278,7 +278,7 @@ export function CategoriesScreen({
                           <span className="text-[#30D158]">{p.stockQty}</span>
                         )}
                       </td>
-                      <td className="px-4">
+                      <td className="px-4 py-2 whitespace-nowrap">
                         <span
                           className={`text-[12px] font-medium ${
                             p.isActive ? 'text-[#30D158]' : 'text-[#5E5E64]'
@@ -288,7 +288,7 @@ export function CategoriesScreen({
                         </span>
                       </td>
                       {isAdmin && (
-                        <td className="px-4 text-right">
+                        <td className="px-4 py-2 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
@@ -298,7 +298,7 @@ export function CategoriesScreen({
                                 setRestockError('');
                               }}
                               title="Add newly arrived stock (min 1) on top of remaining balance"
-                              className="px-2.5 py-1 rounded-lg bg-[#30D158]/15 hover:bg-[#30D158]/25 text-[12px] text-[#30D158] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-[#30D158]/15 hover:bg-[#30D158]/25 text-[12px] text-[#30D158] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                             >
                               <Plus className="w-3 h-3" />
                               <span>Stock</span>
@@ -306,14 +306,14 @@ export function CategoriesScreen({
                             <button
                               type="button"
                               onClick={() => onEditProduct(p)}
-                              className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[12px] text-[#F5F5F7] cursor-pointer transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[12px] text-[#F5F5F7] cursor-pointer transition-colors whitespace-nowrap"
                             >
                               Edit
                             </button>
                             <button
                               type="button"
                               onClick={() => onToggleProductActive(p)}
-                              className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-[12px] text-[#98989F] cursor-pointer transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-[12px] text-[#98989F] cursor-pointer transition-colors whitespace-nowrap"
                             >
                               {p.isActive ? 'Disable' : 'Enable'}
                             </button>
@@ -458,7 +458,7 @@ export function CategoriesScreen({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <label className="block text-[12px] text-[#98989F]">
                       New Stock Arrived (+) * <span className="text-[#5E5E64]">· Min 1</span>
                     </label>
@@ -516,7 +516,7 @@ export function CategoriesScreen({
                 {restockError && <p className="text-[12.5px] text-[#FF453A]">{restockError}</p>}
               </div>
 
-              <div className="px-5 py-3.5 border-t border-white/[0.07] flex justify-end gap-2">
+              <div className="px-5 py-3.5 border-t border-white/[0.07] flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setRestockProduct(null)}
@@ -680,7 +680,7 @@ export function CategorySheetModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 items-center">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                 <div>
                   <label className="block text-[12px] text-[#98989F] mb-1.5">Display Order</label>
                   <input

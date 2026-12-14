@@ -28,7 +28,7 @@ export function StatusBar({ shopName, currentUser }: StatusBarProps) {
   }, []);
 
   return (
-    <footer className="no-print px-5 py-1.5 flex items-center justify-between text-[11px] text-[#6E6E73] select-none shrink-0">
+    <footer className="no-print px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#6E6E73] select-none shrink-0">
       <div className="flex items-center gap-2.5 min-w-0">
         <span className="text-[#98989F] font-medium truncate">{shopName}</span>
         <span aria-hidden="true">·</span>

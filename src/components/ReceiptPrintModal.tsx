@@ -55,8 +55,8 @@ export function ReceiptPrintModal({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 bg-black/30 flex justify-center">
-              <div className="bg-white text-black w-[300px] p-4 rounded-xl font-mono text-[11px] leading-relaxed shadow-2xl">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-black/30 flex justify-center">
+              <div className="bg-white text-black w-full max-w-[300px] p-4 rounded-xl font-mono text-[11px] leading-relaxed shadow-2xl h-fit">
                 <ReceiptSlip
                   receipt={receipt}
                   settings={settings}

@@ -243,7 +243,7 @@ export function ProductFinderDialog({
               </table>
             </div>
 
-            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] flex items-center justify-between">
+            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
               <span className="text-[12px] text-[#8E8E93]">
                 {filtered.length} product{filtered.length === 1 ? '' : 's'} shown
               </span>
@@ -624,7 +624,7 @@ export function GridSettingsDialog({
               ))}
             </div>
 
-            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] flex items-center justify-between">
+            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setDraftCols(DEFAULT_GRID_COLUMNS)}
@@ -703,7 +703,7 @@ export function CustomerLookupDialog({
             transition={MODAL_TRANSITION}
             className="glass-modal rounded-2xl w-full max-w-[680px] max-h-[78vh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/[0.07]">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6 py-4 border-b border-white/[0.07]">
               <h3 className="font-display text-[18px] font-semibold tracking-tight text-[#F5F5F7]">
                 Select Customer / Member
               </h3>
@@ -886,7 +886,7 @@ export function QuickAddCustomerDialog({
                   className="pos-input w-full"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[12px] text-[#8E8E93] mb-1">Credit Limit (PKR)</label>
                   <input
@@ -1044,7 +1044,7 @@ export function SalespersonLookupDialog({
                 <label className="block text-[12px] text-[#8E8E93]">
                   Quick-add new salesperson
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <input
                     type="text"
                     value={newName}
@@ -1053,7 +1053,7 @@ export function SalespersonLookupDialog({
                       setError('');
                     }}
                     placeholder="Staff full name"
-                    className="pos-input flex-1"
+                    className="pos-input flex-1 min-w-[160px]"
                   />
                   <button
                     type="submit"

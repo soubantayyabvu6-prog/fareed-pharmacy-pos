@@ -119,17 +119,17 @@ export function SearchReceiptPanel({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm p-2 sm:p-4"
+          className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm p-0 sm:p-4"
         >
           <motion.div
             initial={{ opacity: 0, x: 28 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 28 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[1120px] h-full glass-modal rounded-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-[1120px] h-full glass-modal rounded-none sm:rounded-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]">
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.07]">
               <div>
                 <h2 className="font-display text-[19px] font-semibold text-[#F5F5F7]">
                   Saved Receipts &amp; Daily Totals
@@ -150,7 +150,7 @@ export function SearchReceiptPanel({
             </div>
 
             {/* Unboxed Filters */}
-            <div className="px-6 py-4 border-b border-white/[0.07] grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.07] grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-[11px] text-[#98989F]">Date</label>
@@ -232,7 +232,7 @@ export function SearchReceiptPanel({
 
             {/* Results Table */}
             <div className="flex-1 overflow-auto">
-              <table className="w-full text-[13px] border-collapse">
+              <table className="w-full text-[13px] border-collapse min-w-[780px]">
                 <thead className="sticky top-0 bg-[#141417]/95 backdrop-blur-md border-b border-white/[0.07] text-[#98989F] text-left">
                   <tr>
                     <th className="py-2.5 px-5 font-medium text-[11.5px]">Receipt #</th>
@@ -260,9 +260,9 @@ export function SearchReceiptPanel({
                       return (
                         <tr
                           key={r.id}
-                          className="h-11 hover:bg-white/[0.04] transition-colors duration-100"
+                          className="min-h-11 hover:bg-white/[0.04] transition-colors duration-100"
                         >
-                          <td className={`px-5 font-mono text-[12px] ${rowStrike || 'text-[#F5F5F7]'}`}>
+                          <td className={`px-5 py-2 font-mono text-[12px] whitespace-nowrap ${rowStrike || 'text-[#F5F5F7]'}`}>
                             <div>{r.receiptNo}</div>
                             {isVoid && (
                               <div className="no-underline text-[10px] text-[#FF453A]">
@@ -301,7 +301,7 @@ export function SearchReceiptPanel({
                           </td>
                           <td className={`px-3 ${rowStrike}`}>{r.paymentMode}</td>
                           <td className={`px-3 text-[#98989F] ${rowStrike}`}>{r.salespersonName}</td>
-                          <td className="px-5 text-right">
+                          <td className="px-5 py-2 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1">
                               <button
                                 type="button"
@@ -325,7 +325,7 @@ export function SearchReceiptPanel({
                                     type="button"
                                     onClick={() => onUseAsOriginalReceipt(r)}
                                     title="Link as Original Receipt # (for Returns)"
-                                    className="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-[11px] text-[#D1D1D6] flex items-center gap-1 cursor-pointer transition-colors"
+                                    className="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-[11px] text-[#D1D1D6] flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                                   >
                                     <RotateCcw className="w-3 h-3" />
                                     <span>Use Orig</span>
@@ -336,7 +336,7 @@ export function SearchReceiptPanel({
                                         type="button"
                                         onClick={() => onLoadOriginalToReturn(r)}
                                         title="Add items from this receipt to Return"
-                                        className="px-2 py-1 rounded-lg bg-[#FF453A]/15 hover:bg-[#FF453A]/25 text-[11px] text-[#FF453A] font-medium cursor-pointer transition-colors"
+                                        className="px-2 py-1 rounded-lg bg-[#FF453A]/15 hover:bg-[#FF453A]/25 text-[11px] text-[#FF453A] font-medium cursor-pointer transition-colors whitespace-nowrap"
                                       >
                                         + Return
                                       </button>
@@ -374,7 +374,7 @@ export function SearchReceiptPanel({
             </div>
 
             {/* Daily Totals Strip */}
-            <div className="px-6 py-4 border-t border-white/[0.07] grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-white/[0.07] grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
               <div>
                 <div className="text-[11px] text-[#98989F]">Total Sales</div>
                 <div className="text-[15px] font-semibold font-mono tabular-nums text-[#30D158]">
