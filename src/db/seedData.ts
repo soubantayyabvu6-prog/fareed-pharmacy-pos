@@ -289,19 +289,10 @@ export const SEED_USERS: User[] = [
   {
     id: 'user-admin',
     code: 'SP-01',
-    name: 'Fareed Ahmad',
-    username: 'admin',
+    name: 'Souban Pharmacy',
+    username: 'Soubanpharmacy',
     role: 'Administrator',
-    passwordHash: hashPassword('admin123'),
-    isActive: true,
-  },
-  {
-    id: 'user-cashier',
-    code: 'SP-02',
-    name: 'Bilal Hassan',
-    username: 'cashier',
-    role: 'Cashier',
-    passwordHash: hashPassword('1234'),
+    passwordHash: hashPassword('12345'),
     isActive: true,
   },
 ];

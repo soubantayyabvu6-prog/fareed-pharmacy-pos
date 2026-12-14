@@ -16,7 +16,7 @@ import {
   User,
   UserRole,
 } from '../types/pos';
-import { formatReceiptDateStamp } from '../utils/format';
+import { formatReceiptDateStamp, hashPassword } from '../utils/format';
 import {
   cacheCloudSnapshot,
   commitReceiptNumber as commitLocalReceiptNumber,
@@ -554,6 +554,40 @@ async function fetchAllFromSupabase(client: SupabaseClient): Promise<PosBootstra
       'seed store_settings'
     );
     settingsRow = fromSettings(SEED_SETTINGS);
+  }
+
+  // Upgrade untouched demo credentials in Supabase pos_users to Soubanpharmacy / 12345
+  const legacyDemoAdmin = userRows.find(
+    (u) =>
+      u.id === 'user-admin' &&
+      u.username.toLowerCase() === 'admin' &&
+      u.password_hash === hashPassword('admin123')
+  );
+  if (legacyDemoAdmin) {
+    const upgradedAdminRow: UserRow = {
+      ...legacyDemoAdmin,
+      name: 'Souban Pharmacy',
+      username: 'Soubanpharmacy',
+      password_hash: hashPassword('12345'),
+      role: 'Administrator',
+      is_active: true,
+    };
+    assertOk(await client.from('pos_users').upsert(upgradedAdminRow), 'upgrade demo admin user');
+    userRows = userRows.map((u) => (u.id === 'user-admin' ? upgradedAdminRow : u));
+
+    const legacyDemoCashier = userRows.find(
+      (u) =>
+        u.id === 'user-cashier' &&
+        u.username.toLowerCase() === 'cashier' &&
+        u.password_hash === hashPassword('1234')
+    );
+    if (legacyDemoCashier) {
+      assertOk(
+        await client.from('pos_users').delete().eq('id', 'user-cashier'),
+        'remove demo cashier user'
+      );
+      userRows = userRows.filter((u) => u.id !== 'user-cashier');
+    }
   }
 
   const linesByReceipt = new Map<string, ReceiptLine[]>();

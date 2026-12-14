@@ -8,7 +8,7 @@ import {
   Settings,
   User,
 } from '../types/pos';
-import { formatReceiptDateStamp } from '../utils/format';
+import { formatReceiptDateStamp, hashPassword } from '../utils/format';
 import {
   SEED_CATEGORIES,
   SEED_CUSTOMERS,
@@ -171,11 +171,43 @@ export async function initializeDatabase(): Promise<{
     await putOne(STORES.settings, SEED_SETTINGS);
   }
 
+  // Upgrade untouched demo credentials to the owner's configured login once
+  let finalUsers = users;
+  const legacyDemoAdmin = users.find(
+    (u) =>
+      u.id === 'user-admin' &&
+      u.username.toLowerCase() === 'admin' &&
+      u.passwordHash === hashPassword('admin123')
+  );
+  if (legacyDemoAdmin) {
+    const updatedAdmin: User = {
+      ...legacyDemoAdmin,
+      name: 'Souban Pharmacy',
+      username: 'Soubanpharmacy',
+      passwordHash: hashPassword('12345'),
+      role: 'Administrator',
+      isActive: true,
+    };
+    await putOne(STORES.users, updatedAdmin);
+    finalUsers = users.map((u) => (u.id === 'user-admin' ? updatedAdmin : u));
+
+    const legacyDemoCashier = finalUsers.find(
+      (u) =>
+        u.id === 'user-cashier' &&
+        u.username.toLowerCase() === 'cashier' &&
+        u.passwordHash === hashPassword('1234')
+    );
+    if (legacyDemoCashier) {
+      await deleteOne(STORES.users, 'user-cashier');
+      finalUsers = finalUsers.filter((u) => u.id !== 'user-cashier');
+    }
+  }
+
   return {
     categories: categories.sort((a, b) => a.displayOrder - b.displayOrder),
     products: products.sort((a, b) => a.code.localeCompare(b.code)),
     customers,
-    users,
+    users: finalUsers,
     receipts,
     settings,
     draft: draftRow || null,
