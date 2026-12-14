@@ -942,12 +942,14 @@ export function QuickAddCustomerDialog({
 export function SalespersonLookupDialog({
   open,
   users,
+  isAdmin = false,
   onSelect,
   onQuickAddStaff,
   onClose,
 }: {
   open: boolean;
   users: User[];
+  isAdmin?: boolean;
   onSelect: (user: User) => void;
   onQuickAddStaff: (user: User) => void;
   onClose: () => void;
@@ -1034,34 +1036,36 @@ export function SalespersonLookupDialog({
                 ))}
             </div>
 
-            <form
-              onSubmit={handleAdd}
-              className="px-5 sm:px-6 py-4 border-t border-white/[0.07] space-y-2"
-            >
-              <label className="block text-[12px] text-[#8E8E93]">
-                Quick-add new salesperson
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={newName}
-                  onChange={(e) => {
-                    setNewName(e.target.value);
-                    setError('');
-                  }}
-                  placeholder="Staff full name"
-                  className="pos-input flex-1"
-                />
-                <button
-                  type="submit"
-                  className="pos-btn px-4 bg-[#F5F5F7] text-[#0A0A0B] hover:bg-white flex items-center gap-1.5 font-semibold cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add</span>
-                </button>
-              </div>
-              {error && <p className="text-[12px] text-[#FF453A]">{error}</p>}
-            </form>
+            {isAdmin && (
+              <form
+                onSubmit={handleAdd}
+                className="px-5 sm:px-6 py-4 border-t border-white/[0.07] space-y-2"
+              >
+                <label className="block text-[12px] text-[#8E8E93]">
+                  Quick-add new salesperson
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newName}
+                    onChange={(e) => {
+                      setNewName(e.target.value);
+                      setError('');
+                    }}
+                    placeholder="Staff full name"
+                    className="pos-input flex-1"
+                  />
+                  <button
+                    type="submit"
+                    className="pos-btn px-4 bg-[#F5F5F7] text-[#0A0A0B] hover:bg-white flex items-center gap-1.5 font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add</span>
+                  </button>
+                </div>
+                {error && <p className="text-[12px] text-[#FF453A]">{error}</p>}
+              </form>
+            )}
           </motion.div>
         </motion.div>
       )}

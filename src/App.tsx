@@ -1281,15 +1281,6 @@ export default function App() {
           shopName={settings.shopName}
           users={users}
           onLogin={handleLogin}
-          onSetupAdmin={async (adminUser) => {
-            await posRepository.saveUser(adminUser);
-            setUsers((prev) => {
-              const filtered = prev.filter((u) => u.id !== adminUser.id);
-              return [adminUser, ...filtered];
-            });
-            await handleLogin(adminUser);
-            showToast(`Administrator "${adminUser.username}" created`, 'success');
-          }}
         />
       </MotionConfig>
     );
@@ -1732,6 +1723,7 @@ export default function App() {
       <SalespersonLookupDialog
         open={salespersonLookupOpen}
         users={users}
+        isAdmin={currentUser.role === 'Administrator'}
         onSelect={(u) => {
           setDraft((prev) => (prev ? { ...prev, salespersonId: u.id } : prev));
           setSalespersonLookupOpen(false);

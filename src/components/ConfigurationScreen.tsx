@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, KeyRound, Plus, Save, Upload, UserPlus } from 'lucide-react';
+import { Download, Edit3, KeyRound, Plus, Save, Upload, UserPlus } from 'lucide-react';
 import { BackupPayload, RoundingRule, Settings, User, UserRole } from '../types/pos';
 import { hashPassword } from '../utils/format';
 
@@ -38,6 +38,9 @@ export function ConfigurationScreen({
   const [userError, setUserError] = useState('');
   const [editingPasswordUserId, setEditingPasswordUserId] = useState<string | null>(null);
   const [resetPasswordValue, setResetPasswordValue] = useState('');
+  const [editingAccountUserId, setEditingAccountUserId] = useState<string | null>(null);
+  const [editAccountName, setEditAccountName] = useState('');
+  const [editAccountUsername, setEditAccountUsername] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -101,6 +104,33 @@ export function ConfigurationScreen({
     });
     setEditingPasswordUserId(null);
     setResetPasswordValue('');
+  };
+
+  const handleSaveAccountDetails = async (target: User) => {
+    setUserError('');
+    const cleanName = editAccountName.trim();
+    const cleanUsername = editAccountUsername.trim();
+    if (!cleanName || !cleanUsername) {
+      setUserError('Name and email / username are required.');
+      return;
+    }
+    if (cleanUsername.includes(' ')) {
+      setUserError('Email / username cannot contain spaces.');
+      return;
+    }
+    const duplicate = users.find(
+      (u) => u.id !== target.id && u.username.toLowerCase() === cleanUsername.toLowerCase()
+    );
+    if (duplicate) {
+      setUserError('That email / username is already used by another account.');
+      return;
+    }
+    await onUpdateUser({
+      ...target,
+      name: cleanName,
+      username: cleanUsername,
+    });
+    setEditingAccountUserId(null);
   };
 
   const handleToggleUserActive = async (target: User) => {
@@ -350,7 +380,7 @@ export function ConfigurationScreen({
               <UserPlus className="w-4 h-4 text-[#98989F]" />
             </div>
 
-            <div className="divide-y divide-white/[0.06] max-h-56 overflow-y-auto">
+            <div className="divide-y divide-white/[0.06] max-h-64 overflow-y-auto">
               {users.map((u) => (
                 <div key={u.id} className="py-2.5 space-y-2">
                   <div className="flex items-center justify-between gap-2 text-[13px]">
@@ -368,6 +398,25 @@ export function ConfigurationScreen({
                         type="button"
                         onClick={() => {
                           setUserError('');
+                          setEditingPasswordUserId(null);
+                          if (editingAccountUserId === u.id) {
+                            setEditingAccountUserId(null);
+                          } else {
+                            setEditingAccountUserId(u.id);
+                            setEditAccountName(u.name);
+                            setEditAccountUsername(u.username);
+                          }
+                        }}
+                        className="h-7 px-2.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.11] text-[11.5px] text-[#D1D1D6] flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserError('');
+                          setEditingAccountUserId(null);
                           if (editingPasswordUserId === u.id) {
                             setEditingPasswordUserId(null);
                             setResetPasswordValue('');
@@ -396,6 +445,38 @@ export function ConfigurationScreen({
                       )}
                     </div>
                   </div>
+                  {editingAccountUserId === u.id && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <input
+                        type="text"
+                        value={editAccountName}
+                        onChange={(e) => setEditAccountName(e.target.value)}
+                        placeholder="Full name"
+                        className="pos-input h-8 text-[12px] flex-1 min-w-[120px]"
+                      />
+                      <input
+                        type="text"
+                        value={editAccountUsername}
+                        onChange={(e) => setEditAccountUsername(e.target.value)}
+                        placeholder="Email or username"
+                        className="pos-input h-8 text-[12px] flex-1 min-w-[150px]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveAccountDetails(u)}
+                        className="h-8 px-3 rounded-lg bg-[#F5F5F7] text-[#08080A] text-[12px] font-semibold hover:bg-white cursor-pointer"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingAccountUserId(null)}
+                        className="h-8 px-2.5 rounded-lg bg-white/[0.05] text-[#98989F] text-[12px] hover:text-white cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
                   {editingPasswordUserId === u.id && (
                     <div className="flex items-center gap-2 pt-1">
                       <input
@@ -441,7 +522,7 @@ export function ConfigurationScreen({
                   type="text"
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
-                  placeholder="Username"
+                  placeholder="Email or username"
                   className="pos-input"
                 />
                 <input
