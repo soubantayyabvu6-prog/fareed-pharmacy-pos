@@ -23,7 +23,10 @@ import {
   CARD_TERMINALS,
   DEFAULT_GRID_COLUMNS,
   calculateReceiptTotals,
+  encodeSaleStockDeducted,
   formatInputDate,
+  getSaleLineDeductedQty,
+  isOutsideLine,
 } from './utils/format';
 import { LoginScreen } from './components/LoginScreen';
 import { TopNav } from './components/TopNav';
@@ -574,6 +577,65 @@ export default function App() {
           finalReceiptNo = await posRepository.getNextReceiptNumber(new Date(effectiveDateTime));
         }
 
+        // Track exact store stock deducted so zero-stock & outside purchases stay at 0 and never add phantom stock
+        const priorRestoreMap = new Map<string, number>();
+        if (existingPrior && existingPrior.status === 'Saved') {
+          for (const oldLine of existingPrior.lines) {
+            if (isOutsideLine(oldLine)) continue;
+            priorRestoreMap.set(
+              oldLine.productId,
+              (priorRestoreMap.get(oldLine.productId) || 0) + getSaleLineDeductedQty(oldLine)
+            );
+          }
+        }
+
+        const runningAvailable = new Map<string, number>();
+        products.forEach((p) => {
+          if (p.stockQty !== null) {
+            runningAvailable.set(
+              p.id,
+              Math.max(0, Math.round((p.stockQty + (priorRestoreMap.get(p.id) || 0)) * 100) / 100)
+            );
+          }
+        });
+
+        const newDeltaMap = new Map<string, number>();
+        const normalizedLines = draft.lines.map((l) => {
+          const lineWithId = { ...l, receiptId: finalReceiptNo };
+          if (isOutsideLine(lineWithId)) {
+            return lineWithId;
+          }
+          if (lineWithId.isReturn) {
+            const addedBack = Math.abs(lineWithId.qty);
+            if (runningAvailable.has(lineWithId.productId)) {
+              runningAvailable.set(
+                lineWithId.productId,
+                (runningAvailable.get(lineWithId.productId) || 0) + addedBack
+              );
+            }
+            newDeltaMap.set(
+              lineWithId.productId,
+              (newDeltaMap.get(lineWithId.productId) || 0) + addedBack
+            );
+            return lineWithId;
+          }
+
+          if (!runningAvailable.has(lineWithId.productId)) {
+            return lineWithId;
+          }
+          const avail = Math.max(0, runningAvailable.get(lineWithId.productId) || 0);
+          const deducted = Math.min(avail, Math.max(0, lineWithId.qty));
+          runningAvailable.set(lineWithId.productId, Math.max(0, avail - deducted));
+          newDeltaMap.set(
+            lineWithId.productId,
+            (newDeltaMap.get(lineWithId.productId) || 0) - deducted
+          );
+          return {
+            ...lineWithId,
+            returnReason: encodeSaleStockDeducted(deducted),
+          };
+        });
+
         let savedRecord: Receipt = {
           id: finalId,
           receiptNo: finalReceiptNo,
@@ -608,7 +670,7 @@ export default function App() {
           editedAt: draft.editingReceiptId ? new Date().toISOString() : existingPrior?.editedAt,
           rateEditedByAdmin,
           receiptFormat: draft.receiptFormat,
-          lines: draft.lines.map((l) => ({ ...l, receiptId: finalReceiptNo })),
+          lines: normalizedLines,
         };
 
         try {
@@ -643,21 +705,14 @@ export default function App() {
 
         await posRepository.commitReceiptNumber(finalReceiptNo);
 
-        // Update product stock quantities (undo prior lines if editing an existing saved receipt)
-        const stockDeltas = new Map<string, number>();
-        if (existingPrior && existingPrior.status === 'Saved') {
-          for (const oldLine of existingPrior.lines) {
-            stockDeltas.set(oldLine.productId, (stockDeltas.get(oldLine.productId) || 0) + oldLine.qty);
-          }
-        }
-        for (const newLine of savedRecord.lines) {
-          stockDeltas.set(newLine.productId, (stockDeltas.get(newLine.productId) || 0) - newLine.qty);
-        }
-
         const updatedProducts = products.map((p) => {
-          const delta = stockDeltas.get(p.id);
-          if (!delta || p.stockQty === null) return p;
-          return { ...p, stockQty: Math.max(0, p.stockQty + delta) };
+          if (p.stockQty === null) return p;
+          const netDelta = (priorRestoreMap.get(p.id) || 0) + (newDeltaMap.get(p.id) || 0);
+          if (!netDelta) return p;
+          return {
+            ...p,
+            stockQty: Math.max(0, Math.round((p.stockQty + netDelta) * 100) / 100),
+          };
         });
         const changedProducts = updatedProducts.filter((p, idx) => p !== products[idx]);
         if (changedProducts.length > 0) {
@@ -933,14 +988,15 @@ export default function App() {
     try {
       await posRepository.saveReceipt(updated);
 
-      // Reverse stock & customer receivable if it was previously Saved
+      // Reverse only actually-deducted store stock & customer receivable if it was previously Saved
       if (voidModalReceipt.status === 'Saved') {
         const updatedProducts = products.map((p) => {
+          if (p.stockQty === null) return p;
           const lineSum = voidModalReceipt.lines
-            .filter((l) => l.productId === p.id)
-            .reduce((s, l) => s + l.qty, 0);
-          if (!lineSum || p.stockQty === null) return p;
-          return { ...p, stockQty: Math.max(0, p.stockQty + lineSum) };
+            .filter((l) => l.productId === p.id && !isOutsideLine(l))
+            .reduce((s, l) => s + getSaleLineDeductedQty(l), 0);
+          if (!lineSum) return p;
+          return { ...p, stockQty: Math.max(0, Math.round((p.stockQty + lineSum) * 100) / 100) };
         });
         const changedProducts = updatedProducts.filter((p, idx) => p !== products[idx]);
         if (changedProducts.length > 0) {

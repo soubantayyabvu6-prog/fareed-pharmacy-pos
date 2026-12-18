@@ -61,6 +61,29 @@ export function computeLineTotal(
   return Math.round(raw * 100) / 100;
 }
 
+const STOCK_DEDUCTED_PREFIX = '__deducted:';
+
+export function isOutsideLine(line: Pick<ReceiptLine, 'productId' | 'productCode'>): boolean {
+  return line.productCode === 'OUTSIDE' || line.productId.startsWith('outside-');
+}
+
+export function encodeSaleStockDeducted(qtyDeducted: number): string {
+  return `${STOCK_DEDUCTED_PREFIX}${Math.max(0, Math.round(qtyDeducted * 100) / 100)}`;
+}
+
+export function getSaleLineDeductedQty(line: ReceiptLine): number {
+  if (isOutsideLine(line)) return 0;
+  if (
+    !line.isReturn &&
+    typeof line.returnReason === 'string' &&
+    line.returnReason.startsWith(STOCK_DEDUCTED_PREFIX)
+  ) {
+    const parsed = Number(line.returnReason.slice(STOCK_DEDUCTED_PREFIX.length));
+    if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+  }
+  return line.qty;
+}
+
 export function applyRounding(value: number, rule: RoundingRule): number {
   if (rule === 'nearest_1') {
     return Math.round(value);

@@ -20,6 +20,7 @@ import {
 } from '../types/pos';
 import {
   DEFAULT_GRID_COLUMNS,
+  PRODUCT_UNITS,
   RETURN_REASONS,
   formatMoney,
   hashPassword,
@@ -1233,6 +1234,234 @@ export function VoidReceiptDialog({
                 className="pos-btn px-4 bg-[#FF453A] text-white hover:bg-[#FF453A]/90 font-semibold cursor-pointer"
               >
                 Void Receipt
+              </button>
+            </div>
+          </motion.form>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* 9. OUTSIDE / ZERO-STOCK MEDICINE DIALOG (Bill without adding to inventory) */
+function inferOutsideUnit(name: string): string {
+  const lower = name.toLowerCase();
+  if (/syrup|susp|drops|liquid|tonic|solution|elixir/.test(lower)) return 'Bottle';
+  if (/cream|gel|oint|ointment|paste|lotion/.test(lower)) return 'Tube';
+  if (/inj|injection|vial|amp|ampoule/.test(lower)) return 'Vial';
+  if (/sachet|powder|ors/.test(lower)) return 'Sachet';
+  if (/tab|tablet|cap|capsule|strip/.test(lower)) return 'Strip';
+  if (/box/.test(lower)) return 'Box';
+  if (/pack/.test(lower)) return 'Pack';
+  return 'Piece';
+}
+
+export function OutsideMedicineDialog({
+  open,
+  initialName,
+  defaultQty,
+  isReturnMode,
+  onAdd,
+  onClose,
+}: {
+  open: boolean;
+  initialName: string;
+  defaultQty: number;
+  isReturnMode: boolean;
+  onAdd: (item: { name: string; rate: number; qty: number; unit: string }) => void;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState('');
+  const [rate, setRate] = useState('');
+  const [qty, setQty] = useState('1');
+  const [unit, setUnit] = useState('Piece');
+  const [error, setError] = useState('');
+
+  const hasInitialName = initialName.trim().length > 0;
+
+  useEffect(() => {
+    if (open) {
+      const trimmed = initialName.trim();
+      setName(trimmed);
+      setRate('');
+      setQty(String(Math.max(1, defaultQty || 1)));
+      setUnit(trimmed ? inferOutsideUnit(trimmed) : 'Piece');
+      setError('');
+    }
+  }, [open, initialName, defaultQty]);
+
+  const parsedRate = Number(rate);
+  const parsedQty = Number(qty);
+  const previewTotal =
+    Number.isFinite(parsedRate) &&
+    parsedRate > 0 &&
+    Number.isFinite(parsedQty) &&
+    parsedQty > 0
+      ? Math.round(parsedRate * parsedQty * 100) / 100
+      : 0;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = name.trim();
+    if (!cleanName) {
+      setError('Enter the medicine or item name.');
+      return;
+    }
+    if (!Number.isFinite(parsedRate) || parsedRate <= 0) {
+      setError('Enter a valid price greater than 0.');
+      return;
+    }
+    if (!Number.isFinite(parsedQty) || parsedQty <= 0) {
+      setError('Quantity must be at least 1.');
+      return;
+    }
+    onAdd({
+      name: cleanName,
+      rate: Math.round(parsedRate * 100) / 100,
+      qty: Math.round(parsedQty * 100) / 100,
+      unit,
+    });
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              onClose();
+            }
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-3 sm:p-4"
+        >
+          <motion.form
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={MODAL_TRANSITION}
+            onSubmit={handleSubmit}
+            className="glass-modal rounded-2xl w-full max-w-[430px] overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-2 px-5 sm:px-6 py-4 border-b border-white/[0.07]">
+              <div>
+                <h3 className="font-display text-[18px] font-semibold tracking-tight text-[#F5F5F7]">
+                  Bill Outside Medicine
+                </h3>
+                <p className="text-[12px] text-[#FFD60A] mt-0.5">
+                  Bills with price only · Not added to stock or catalog
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-2 rounded-xl text-[#8E8E93] hover:bg-white/[0.08] hover:text-[#F5F5F7] transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-4">
+              <div>
+                <label className="block text-[12px] text-[#8E8E93] mb-1.5">
+                  Medicine / Item Name *
+                </label>
+                <input
+                  type="text"
+                  autoFocus={!hasInitialName}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError('');
+                  }}
+                  placeholder="e.g. Panadol Syrup"
+                  className="pos-input w-full"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-1">
+                  <label className="block text-[12px] text-[#8E8E93] mb-1.5">Qty *</label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="any"
+                    value={qty}
+                    onChange={(e) => {
+                      setQty(e.target.value);
+                      setError('');
+                    }}
+                    className="pos-input w-full text-right font-mono tabular-nums"
+                  />
+                </div>
+
+                <div className="sm:col-span-1">
+                  <label className="block text-[12px] text-[#8E8E93] mb-1.5">Unit</label>
+                  <select
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
+                    className="pos-input w-full"
+                  >
+                    {PRODUCT_UNITS.map((u) => (
+                      <option key={u} value={u}>
+                        {u}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-1">
+                  <label className="block text-[12px] text-[#8E8E93] mb-1.5">Price (PKR) *</label>
+                  <input
+                    type="number"
+                    autoFocus={hasInitialName}
+                    min="0.01"
+                    step="0.01"
+                    value={rate}
+                    onChange={(e) => {
+                      setRate(e.target.value);
+                      setError('');
+                    }}
+                    placeholder="0.00"
+                    className="pos-input w-full text-right font-mono tabular-nums font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-[12.5px] rounded-xl bg-white/[0.04] px-3.5 py-2.5">
+                <span className="text-[#98989F]">
+                  {isReturnMode ? 'Refund Line Total' : 'Bill Line Total'}
+                </span>
+                <span className="font-mono tabular-nums font-semibold text-[#F5F5F7]">
+                  PKR {formatMoney(isReturnMode ? -previewTotal : previewTotal)}
+                </span>
+              </div>
+
+              <p className="text-[11.5px] text-[#8E8E93] leading-relaxed">
+                Store stock remains untouched (0 stays 0, never goes negative) and no product is
+                added to Categories until you explicitly add stock.
+              </p>
+
+              {error && <p className="text-[12px] text-[#FF453A]">{error}</p>}
+            </div>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="pos-btn px-4 bg-white/[0.06] text-[#F5F5F7] hover:bg-white/[0.11] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="pos-btn px-4 bg-[#F5F5F7] text-[#0A0A0B] hover:bg-white font-semibold cursor-pointer"
+              >
+                Add to Bill
               </button>
             </div>
           </motion.form>

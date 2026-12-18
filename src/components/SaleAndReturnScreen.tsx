@@ -17,6 +17,7 @@ import {
   Save,
   Search,
   Settings2,
+  ShoppingBag,
   Trash2,
   Unlock,
   UserPlus,
@@ -45,7 +46,9 @@ import {
   formatInputDate,
   formatMoney,
   formatPosDate,
+  isOutsideLine,
 } from '../utils/format';
+import { OutsideMedicineDialog } from './Dialogs';
 
 interface SaleAndReturnScreenProps {
   currentUser: User;
@@ -133,6 +136,10 @@ export function SaleAndReturnScreen({
   const [skuQuery, setSkuQuery] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [dropdownIdx, setDropdownIdx] = useState(0);
+  const [outsideModal, setOutsideModal] = useState<{ open: boolean; initialName: string }>({
+    open: false,
+    initialName: '',
+  });
   const skuWrapperRef = useRef<HTMLDivElement>(null);
 
   // Adjustment text state so users can freely type +, -, decimals, or +/- math
@@ -379,6 +386,72 @@ export function SaleAndReturnScreen({
     setTimeout(() => productSearchInputRef.current?.focus(), 0);
   };
 
+  const addOutsideItemToGrid = (item: {
+    name: string;
+    rate: number;
+    qty: number;
+    unit: string;
+  }) => {
+    if (isViewOnlySaved) return;
+    const isReturn = draft.returnMode;
+    const absQty = Math.max(1, Number(item.qty) || 1);
+    const signedQty = isReturn ? -absQty : absQty;
+
+    onUpdateDraft((prev) => {
+      const existingIdx = prev.lines.findIndex(
+        (l) =>
+          isOutsideLine(l) &&
+          l.productName.toLowerCase() === item.name.trim().toLowerCase() &&
+          l.rate === item.rate &&
+          l.unit === item.unit &&
+          l.isReturn === isReturn
+      );
+      let nextLines: ReceiptLine[];
+      if (existingIdx >= 0) {
+        nextLines = prev.lines.map((l, idx) => {
+          if (idx !== existingIdx) return l;
+          const updatedQty = l.qty + signedQty;
+          return {
+            ...l,
+            qty: updatedQty,
+            lineTotal: computeLineTotal(l.rate, l.unitDiscount, updatedQty, l.discountPct),
+          };
+        });
+      } else {
+        const newLine: ReceiptLine = {
+          id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          receiptId: prev.receiptNo,
+          srNo: prev.lines.length + 1,
+          productId: `outside-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          productCode: 'OUTSIDE',
+          productName: item.name.trim(),
+          unit: item.unit,
+          rate: item.rate,
+          originalRate: item.rate,
+          rateOverridden: false,
+          qty: signedQty,
+          unitDiscount: 0,
+          discountPct: 0,
+          lineTotal: computeLineTotal(item.rate, 0, signedQty, 0),
+          isReturn,
+          returnReason: isReturn ? prev.activeReturnReason || '' : '',
+        };
+        nextLines = [...prev.lines, newLine];
+      }
+
+      return {
+        ...prev,
+        lines: nextLines.map((l, i) => ({ ...l, srNo: i + 1 })),
+        qtyInput: prev.holdQtyCheckbox ? prev.qtyInput : 1,
+      };
+    });
+
+    setOutsideModal({ open: false, initialName: '' });
+    setSkuQuery('');
+    setDropdownOpen(false);
+    setTimeout(() => productSearchInputRef.current?.focus(), 20);
+  };
+
   const handleSkuKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -406,7 +479,8 @@ export function SaleAndReturnScreen({
       } else if (suggestions[dropdownIdx]) {
         addProductToGrid(suggestions[dropdownIdx]);
       } else {
-        setDropdownOpen(true);
+        setDropdownOpen(false);
+        setOutsideModal({ open: true, initialName: skuQuery.trim() });
       }
     } else if (e.key === 'Escape') {
       setDropdownOpen(false);
@@ -427,14 +501,20 @@ export function SaleAndReturnScreen({
       lines: prev.lines.map((l) => {
         if (l.id !== lineId) return l;
         let nextRate = l.rate;
+        let nextOriginalRate = l.originalRate;
         let nextQty = l.qty;
         let nextUnitDist = l.unitDiscount;
         let nextDiscPct = l.discountPct;
         let rateOverridden = l.rateOverridden;
 
-        if (field === 'rate' && isAdmin) {
+        if (field === 'rate' && (isAdmin || isOutsideLine(l))) {
           nextRate = Math.max(0, num);
-          rateOverridden = nextRate !== l.originalRate;
+          if (isOutsideLine(l)) {
+            nextOriginalRate = nextRate;
+            rateOverridden = false;
+          } else {
+            rateOverridden = nextRate !== l.originalRate;
+          }
         } else if (field === 'qty') {
           if (num === 0) return l;
           nextQty = l.isReturn ? -Math.abs(num) : Math.abs(num);
@@ -447,6 +527,7 @@ export function SaleAndReturnScreen({
         return {
           ...l,
           rate: nextRate,
+          originalRate: nextOriginalRate,
           rateOverridden,
           qty: nextQty,
           unitDiscount: nextUnitDist,
@@ -681,51 +762,86 @@ export function SaleAndReturnScreen({
                         </div>
                       )}
                       {suggestions.length === 0 ? (
-                        <div className="px-4 py-3.5 text-[12.5px] text-[#98989F] flex items-center justify-between gap-2">
+                        <div className="px-4 py-3.5 text-[12.5px] text-[#98989F] flex flex-wrap items-center justify-between gap-2">
                           <span>No medicine found for "{skuQuery.trim()}"</span>
-                          <button
-                            type="button"
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              setDropdownOpen(false);
-                              onOpenProductFinder();
-                            }}
-                            className="px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[12px] text-[#F5F5F7] shrink-0 cursor-pointer transition-colors"
-                          >
-                            Open Catalog (F3)
-                          </button>
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setDropdownOpen(false);
+                                setOutsideModal({ open: true, initialName: skuQuery.trim() });
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#F5F5F7] hover:bg-white text-[12px] font-semibold text-[#08080A] shrink-0 cursor-pointer transition-colors"
+                            >
+                              + Bill Outside (No Stock)
+                            </button>
+                            <button
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setDropdownOpen(false);
+                                onOpenProductFinder();
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[12px] text-[#F5F5F7] shrink-0 cursor-pointer transition-colors"
+                            >
+                              Catalog (F3)
+                            </button>
+                          </div>
                         </div>
                       ) : (
-                        suggestions.map((p, idx) => (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              addProductToGrid(p);
-                            }}
-                            className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 text-[13px] border-b border-white/[0.04] last:border-b-0 transition-colors cursor-pointer ${
-                              idx === dropdownIdx ? 'bg-white/[0.1]' : 'hover:bg-white/[0.06]'
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <div className="font-medium text-[#F5F5F7] truncate">
-                                <span className="font-mono text-[11.5px] text-[#98989F] mr-2">
-                                  {p.code}
-                                </span>
-                                {p.name}
+                        <>
+                          {suggestions.map((p, idx) => (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                addProductToGrid(p);
+                              }}
+                              className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 text-[13px] border-b border-white/[0.04] last:border-b-0 transition-colors cursor-pointer ${
+                                idx === dropdownIdx ? 'bg-white/[0.1]' : 'hover:bg-white/[0.06]'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="font-medium text-[#F5F5F7] truncate">
+                                  <span className="font-mono text-[11.5px] text-[#98989F] mr-2">
+                                    {p.code}
+                                  </span>
+                                  {p.name}
+                                </div>
+                                <div className="text-[11px] text-[#98989F] truncate mt-0.5">
+                                  {catNameMap.get(p.categoryId) || 'General'} · {p.unit}
+                                  {p.genericName ? ` · ${p.genericName}` : ''}
+                                  {p.stockQty !== null && (
+                                    <span className={p.stockQty <= 0 ? 'text-[#FFD60A]' : ''}>
+                                      {p.stockQty <= 0
+                                        ? ' · Stock: 0 (Stays 0)'
+                                        : ` · Stock: ${p.stockQty}`}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
-                              <div className="text-[11px] text-[#98989F] truncate mt-0.5">
-                                {catNameMap.get(p.categoryId) || 'General'} · {p.unit}
-                                {p.genericName ? ` · ${p.genericName}` : ''}
-                                {p.stockQty !== null ? ` · Stock: ${p.stockQty}` : ''}
+                              <div className="font-mono tabular-nums text-[13px] font-semibold text-[#F5F5F7] shrink-0">
+                                {formatMoney(p.saleRate)}
                               </div>
-                            </div>
-                            <div className="font-mono tabular-nums text-[13px] font-semibold text-[#F5F5F7] shrink-0">
-                              {formatMoney(p.saleRate)}
-                            </div>
-                          </button>
-                        ))
+                            </button>
+                          ))}
+                          {skuQuery.trim() && (
+                            <button
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setDropdownOpen(false);
+                                setOutsideModal({ open: true, initialName: skuQuery.trim() });
+                              }}
+                              className="w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 text-[12px] text-[#FFD60A] bg-white/[0.02] hover:bg-white/[0.06] border-t border-white/[0.07] cursor-pointer transition-colors"
+                            >
+                              <span>+ Bill "{skuQuery.trim()}" from Outside (No Stock Added)</span>
+                              <span className="text-[11px] text-[#98989F] shrink-0">Enter price</span>
+                            </button>
+                          )}
+                        </>
                       )}
                     </motion.div>
                   )}
@@ -735,9 +851,23 @@ export function SaleAndReturnScreen({
               <button
                 type="button"
                 disabled={isViewOnlySaved}
+                onClick={() => {
+                  setDropdownOpen(false);
+                  setOutsideModal({ open: true, initialName: skuQuery.trim() });
+                }}
+                title="Bill an outside / non-stock medicine at its price without adding to stock"
+                className="h-10 px-2.5 sm:px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] flex items-center gap-1.5 text-[12.5px] text-[#FFD60A] shrink-0 disabled:opacity-40 cursor-pointer transition-colors"
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Outside</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isViewOnlySaved}
                 onClick={onOpenProductFinder}
                 title="Browse Product Catalog (F3)"
-                className="h-10 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] flex items-center gap-1.5 text-[12.5px] text-[#D1D1D6] shrink-0 disabled:opacity-40 cursor-pointer transition-colors"
+                className="h-10 px-2.5 sm:px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] flex items-center gap-1.5 text-[12.5px] text-[#D1D1D6] shrink-0 disabled:opacity-40 cursor-pointer transition-colors"
               >
                 <ListFilter className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Catalog</span>
@@ -1097,9 +1227,20 @@ export function SaleAndReturnScreen({
                               );
                             }
                             if (col.key === 'productName') {
+                              const outsideItem = isOutsideLine(line);
+                              const catalogProd = outsideItem
+                                ? null
+                                : products.find((p) => p.id === line.productId) || null;
+                              const isZeroStockSale =
+                                !outsideItem &&
+                                !line.isReturn &&
+                                catalogProd !== null &&
+                                catalogProd.stockQty !== null &&
+                                catalogProd.stockQty <= 0;
+
                               return (
                                 <td key={col.key} className="px-3 min-w-[160px]">
-                                  <div className="flex items-center gap-1.5">
+                                  <div className="flex flex-wrap items-center gap-1.5">
                                     <span
                                       className={`font-medium ${
                                         line.isReturn ? 'text-[#FF453A]' : 'text-[#F5F5F7]'
@@ -1108,6 +1249,16 @@ export function SaleAndReturnScreen({
                                       {line.productName}
                                     </span>
                                     <span className="text-[11px] text-[#6E6E73]">{line.unit}</span>
+                                    {outsideItem && (
+                                      <span className="text-[10.5px] font-medium text-[#FFD60A]">
+                                        Outside · No stock
+                                      </span>
+                                    )}
+                                    {isZeroStockSale && (
+                                      <span className="text-[10.5px] text-[#FFD60A]">
+                                        0 stock · stays 0
+                                      </span>
+                                    )}
                                   </div>
                                   {line.isReturn && (
                                     <div className="text-[11px] text-[#FF453A] flex items-center gap-1.5">
@@ -1145,9 +1296,10 @@ export function SaleAndReturnScreen({
                               );
                             }
                             if (col.key === 'rate') {
+                              const canEditRate = (isAdmin || isOutsideLine(line)) && !isViewOnlySaved;
                               return (
                                 <td key={col.key} className="px-2 text-right w-20">
-                                  {isAdmin && !isViewOnlySaved ? (
+                                  {canEditRate ? (
                                     <input
                                       type="number"
                                       step="0.01"
@@ -2129,6 +2281,18 @@ export function SaleAndReturnScreen({
           </button>
         </div>
       </div>
+
+      <OutsideMedicineDialog
+        open={outsideModal.open}
+        initialName={outsideModal.initialName}
+        defaultQty={draft.qtyInput}
+        isReturnMode={draft.returnMode}
+        onAdd={addOutsideItemToGrid}
+        onClose={() => {
+          setOutsideModal({ open: false, initialName: '' });
+          setTimeout(() => productSearchInputRef.current?.focus(), 20);
+        }}
+      />
     </div>
   );
 }
